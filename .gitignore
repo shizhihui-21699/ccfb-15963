@@ -16,3 +16,19 @@ node_modules/
 __pycache__/
 .venv/
 venv/
+
+# Java / Gradle
+build/
+.gradle/
+out/
+*.class
+.DS_Store
+.gradle-wrapper/
+
+# 本地演示数据（含生成的密钥与密文库）
+data/
+*.db
+*.db-wal
+*.db-shm
+*.lvault
+*.lvkey

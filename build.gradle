@@ -1,0 +1,85 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.legalvault'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.huaban:jieba-analysis:1.0.2'      // 中文分词（支持用户词典）
+    implementation 'com.ibm.icu:icu4j:76.1'                // 简繁转换、姓名拼音、NFKC
+    implementation 'org.xerial:sqlite-jdbc:3.46.1.3'        // 云端密文库 / 本地测试
+    implementation 'org.slf4j:slf4j-nop:2.0.13'             // 静默依赖日志
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.2' // CLI 的 JSON 读写
+
+    testImplementation platform('org.junit:junit-bom:5.10.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+application {
+    mainClass = 'com.legalvault.cli.Main'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xlint:all' << '-Xlint:-serial'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform {
+        excludeTags 'scale'
+    }
+    maxHeapSize = '3g'
+    systemProperty 'file.encoding', 'UTF-8'
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+    }
+}
+
+tasks.register('scaleTest', Test) {
+    description = '运行规模测试（十几万级），用 -Dscale.docs=N 指定规模'
+    group = 'verification'
+    useJUnitPlatform { includeTags 'scale' }
+    maxHeapSize = '6g'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    systemProperty 'file.encoding', 'UTF-8'
+    systemProperties = System.getProperties().findAll { k, v ->
+        k.toString().startsWith('scale.')
+    } as Map
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+        showStandardStreams = true
+    }
+}
+
+tasks.withType(JavaExec).configureEach {
+    systemProperty 'file.encoding', 'UTF-8'
+}
+
+/** 输出运行时 classpath，供 demo.sh 直接调用 CLI。 */
+tasks.register('printClasspath') {
+    doLast {
+        println sourceSets.main.runtimeClasspath.asPath
+    }
+}
+
+jar {
+    manifest {
+        attributes 'Main-Class': 'com.legalvault.cli.Main'
+    }
+}
