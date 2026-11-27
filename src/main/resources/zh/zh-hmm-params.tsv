@@ -1,0 +1,13 @@
+# state	start	B	M	E	S transitions
+S	B	-0.26
+S	M	-99.00
+S	E	-99.00
+S	S	-1.47
+T	B	E	-0.511
+T	B	M	-0.916
+T	E	B	-0.590
+T	E	S	-0.809
+T	M	E	-0.333
+T	M	M	-1.260
+T	S	B	-0.721
+T	S	S	-0.666
